@@ -615,16 +615,15 @@ export default function TaskflowDashboard() {
   }
 
   useEffect(() => {
-    void loadWorkspace();
-  }, []);
+    // Runs just after the first paint, so the effect itself never sets state.
+    const timer = window.setTimeout(() => {
+      setDesktopNotificationPermission(
+        "Notification" in window ? window.Notification.permission : "unsupported",
+      );
+      void loadWorkspace();
+    }, 0);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setDesktopNotificationPermission("unsupported");
-      return;
-    }
-
-    setDesktopNotificationPermission(window.Notification.permission);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const activeProject =
